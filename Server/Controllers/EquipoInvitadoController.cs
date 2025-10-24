@@ -22,7 +22,7 @@ namespace FUTBOLERO.Server.Controllers
             List<EquipoInvitadoCLS> listaEquipoInvitado = new List<EquipoInvitadoCLS>();
             using (var baseDatos = new FUTBOLEANDOContext())
             {
-                listaEquipoInvitado = (from Equipo in baseDatos.Equipo
+                listaEquipoInvitado= (from Equipo in baseDatos.Equipo
                                        orderby (Equipo.Puntos + Equipo.Puntosextras) descending,
                                          Equipo.Jugados,
                                          Equipo.Difgoles descending,

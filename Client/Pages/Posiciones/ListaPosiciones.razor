@@ -1,0 +1,88 @@
+﻿@page "/ListaPosiciones/{Id}"
+@using FUTBOLERO.Shared
+@inject HttpClient http
+@inject IJSRuntime ijsruntime
+
+@{
+    string[] cabeceras = { "EQUIPO", "JJ", "JG", "JE", "JEGP", "JP", "GF", "GC", "DG", "PE", "PTOS" };
+    string[] propiedades = { "nombre", "jugados", "ganados", "empatados", "empatadosganados", "perdidos",
+    "golesafavor", "golesencontra", "diferenciagoles", "puntosextras", "puntos"};
+}
+
+<AuthorizeView>
+    <Authorized>
+        <Listados cabeceras=cabeceras
+                  nombrePropiedadesMostrar=propiedades
+                  lista=listadoPosiciones
+                  permitirExportarExcel=@permitirExportarExcel
+                  permitirExportarWord=@permitirExportarWord
+                  permitirExportarPdf=@permitirExportarPDF
+                  tituloReporte="Listado de Campos" />
+    </Authorized>
+</AuthorizeView>
+
+@code {
+    public string mensaje = "NADA";
+
+    public string idtorneoseleccionado;
+
+    public PosicionesCLS[] listadoPosiciones;
+
+    public PosicionesCLS oPosicionesCLSBorrar = new PosicionesCLS();         // ESTA LINEA AL PARECER NO LA OCUPO, PERO LA VOY A DEJAR MIENTRAS LO REVISO
+
+    [CascadingParameter]
+    private Task<AuthenticationState> auth { get; set; }
+
+    [CascadingParameter]
+    public MisValoresCascada misvalorescascada { get; set; }
+
+    [Parameter]
+    public string Id { get; set; }
+
+    public bool permitirAgregar = false;
+    public bool permitirEditar = false;
+    public bool permitirEliminar = false;
+    public bool permitirExportarExcel = false;
+    public bool permitirExportarWord = false;
+    public bool permitirExportarPDF = false;
+
+    List<int> listaBotones = new List<int>();
+
+    protected override async Task OnInitializedAsync()
+    {
+        // TODAS ESTAS LINEAS SI VAN
+        var authuser = await auth;
+        var user = authuser.User;
+
+        if (user.Identity.IsAuthenticated)
+        {
+            var claims = user.Claims.ToList();
+            var torneoseleccionadocadena = claims[1].Value;
+
+            // AQUI ESTOY RECIENDO EN CADENA EL ID DE TORNEO SELECCIONADO
+            idtorneoseleccionado = claims[2].Value;
+
+            listadoPosiciones = await http.GetFromJsonAsync<PosicionesCLS[]>("api/Posiciones/ListarPosiciones/" + idtorneoseleccionado);
+            //listadoPosiciones = await http.GetFromJsonAsync<PosicionesCLS[]>("api/Posiciones/ListarPosiciones/" + "1");
+
+            listaBotones = await http.GetFromJsonAsync<List<int>>("api/PaginaTipoUsuario/listarBotones/" + user.Identity.Name + "/" + Id);
+            //listaBotones = await http.GetFromJsonAsync<List<int>>("api/PaginaTipoUsuario/listarBotones/" + "admin" + "/" + Id);
+
+            if (listaBotones.Count() > 0)
+            {
+                if (listaBotones.Contains(1)) permitirAgregar = true;
+                if (listaBotones.Contains(2)) permitirEditar = true;
+                if (listaBotones.Contains(3)) permitirEliminar = true;
+                if (listaBotones.Contains(4)) permitirExportarExcel = true;
+                if (listaBotones.Contains(5)) permitirExportarWord = true;
+                if (listaBotones.Contains(6)) permitirExportarPDF = true;
+            }
+
+            misvalorescascada.torneocascada = torneoseleccionadocadena;
+        }
+    }
+
+
+
+}
+

@@ -1,0 +1,189 @@
+﻿@using FUTBOLERO.Shared
+@inject HttpClient http
+@inject NavigationManager navigation
+@inject IJSRuntime ijsruntime
+
+
+@if (oEquipoCLS == null)
+{
+    <button class="btn btn-primary">
+        <span class="spinner-border spinner-border-sm"></span>
+        Cargando...
+    </button>
+}
+else
+{
+    string archivoFoto = oEquipoCLS.fotoequipo;
+
+    <EditForm Model="@oEquipoCLS" OnValidSubmit="GuardarDatos">
+        <input type="submit" value="Guardar" class="btn btn-success" />
+
+        <NavLink href="@ruta">
+            <input type="button" value="Regresar" class="btn btn-info" />
+        </NavLink>
+        <div class="mb-4"></div>
+
+        <DataAnnotationsValidator />
+        @*<ValidationSummary />*@
+
+        <div class="form-group row">
+            <label class="col-lg-2 col-form-label font-weight-bold">Nombre *</label>
+            <div class="col-lg-10">
+                <InputText class="form-control" @bind-Value="oEquipoCLS.nombre" />
+                <ValidationMessage For="@(()=>oEquipoCLS.nombre)" />
+            </div>
+        </div>
+
+
+        @*<div class="mb-4"></div>*@
+
+        <div class="form-group row">
+            <label class="col-md-2 col-form-label font-weight-bold">Representante</label>
+            <div class="col-lg-10">
+                <InputText class="form-control" @bind-Value="oEquipoCLS.representante" />
+            </div>
+
+        </div>
+
+        <div class="form-group row">
+            <label class="col-md-2 col-form-label font-weight-bold">.....  Usuario equipo</label>
+            <div class="col-lg-10">
+                <InputText class="form-control" @bind-Value="oEquipoCLS.usuequipo" />
+            </div>
+        </div>
+
+        <div class="form-group row">
+            <label class="col-md-2 col-form-label font-weight-bold">.....  Clave</label>
+            <div class="col-lg-10">
+                <InputText type="password" class="form-control" @bind-Value="oEquipoCLS.codigo" />
+            </div>
+        </div>
+
+        <div class="form-group row">
+            <label class="col-md-2 col-form-label font-weight-bold">.....  Vigencia</label>
+           <div class= "col-lg-10">
+                <InputDate class="form form-control" @bind-Value="oEquipoCLS.vigencia" />
+           </div>
+           
+           
+        </div>
+
+        <div class="form-group row">
+            <label class="col-md-2 col-form-label font-weight-bold">Promedio de Edad:</label>
+            <div class="col-lg-10">
+                @{promedioedad = oEquipoCLS.años + " Años " + oEquipoCLS.meses + " Meses";}
+                <input type="text" class="form-control font-weight-bold" readOnly Value="@promedioedad" />
+            </div>
+        </div>
+
+        <div style="display:flex; justify-content:center; flex-direction:column; align-items:center;">
+            <label class="font-weight-bold">Foto del Equipo</label>
+            <img class="mb-1" width="450" height="300" style="display: block; box-shadow: 15px 15px 15px 0px rgba(0,0,0,.5);
+        border: 3px solid gold;" id="idImgFoto" src="@archivoFoto" />
+
+            <input class="mb-2" type="file" id="idInputFoto" accept="image/png,image/jpg,image/jpeg" @onchange="previewImagen" />
+        </div>
+
+        <ListadoJugadoresEquipo oEquipoCLS="oEquipoCLS" />
+        <ListadoJuegosdelEquipo oJuegosdelequipoCLS="oJuegosdelequipoCLS" />
+
+        <input type="submit" value="Guardar" class="btn btn-success" />
+
+        <NavLink href="@ruta">
+            <input type="button" value="Regresar" class="btn btn-info" />
+        </NavLink>
+
+    </EditForm>
+    <div class="mb-2"></div>
+}
+
+
+
+@code {
+    string promedioedad { get; set; } = "";
+
+    [Parameter]
+    public EquipoCLS oEquipoCLS { get; set; } = new EquipoCLS();
+
+    [Parameter]
+    public List<JuegosdelequipoCLS> oJuegosdelequipoCLS { get; set; } = new List<JuegosdelequipoCLS>();
+
+    public string ruta { get; set; }
+
+    [CascadingParameter]
+    private Task<AuthenticationState> auth { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        string paginaEnviar = "ListaEquipo";
+        int idPag = await http.GetFromJsonAsync<int>("api/Pagina/RecuperarIdPagina/" + paginaEnviar);
+        ruta = paginaEnviar + "/" + idPag;
+    }
+
+
+    public async Task<bool> GuardarDatos()
+    {
+        string imgData = await ijsruntime.InvokeAsync<string>("obtenerImagen");
+        if(imgData.Length < 80)
+        {
+            oEquipoCLS.fotoequipo = "";
+        }
+        else
+        {
+            oEquipoCLS.fotoequipo = imgData;
+        }
+
+
+
+        var authuser = await auth;
+        var user = authuser.User;
+
+        var claims = user.Claims.ToList();
+        var torneo = claims[1].Value;
+
+        oEquipoCLS.torneo = torneo;
+        oEquipoCLS.ListaJugadorEquipo = null;
+
+        oEquipoCLS.idtorneo = int.Parse(claims[2].Value);
+
+        var resultado = await http.PostAsJsonAsync("api/Equipo/GuardarDatosEquipo", oEquipoCLS);
+        var content = await resultado.Content.ReadFromJsonAsync<object>();
+        int rpta = int.Parse(content.ToString());
+
+        // 0 = OCURRIO UN ERROR     1 = SE GRABO CORRECTAMENTE      3 = ESE NOMBRE DE EQUIPO YA EXISTE
+        switch (rpta)
+        {
+            case 0:
+                await ijsruntime.InvokeVoidAsync("MostrarMensajeAlerta", "OCURRIO UN ERROR, NO SE GUARDARON LOS DATOS", "error");
+                break;
+            case 1:
+                await ijsruntime.InvokeVoidAsync("MostrarMensajeGuardar", "OK, DATOS GUARDADOS", "success");
+                break;
+            case 2:
+                await ijsruntime.InvokeVoidAsync("MostrarMensajeGuardar", "ESE NOMBRE DE USUARIO YA EXISTE", "warning");
+                break;
+            case 3:
+                await ijsruntime.InvokeVoidAsync("MostrarMensajeAlerta", "ESE NOMBRE DE EQUIPO YA EXISTE", "warning");
+                break;
+            case 4:
+                await ijsruntime.InvokeVoidAsync("MostrarMensajeAlerta", "PUSISTE UN USUARIO PERO NO ASIGNASTE UNA CLAVE", "warning");
+                break;
+            default:
+                break;
+        }
+        if (rpta == 1)
+        {
+            navigation.NavigateTo(ruta);
+        }
+
+        return await Task.FromResult(true);
+    }
+
+
+    public async Task previewImagen()
+    {
+        //ESTAMOS LLAMANDO UNA FUNCION DE JAVASCRIPT DESDE BLAZOR
+        await ijsruntime.InvokeVoidAsync("previewDataImagen");
+    }
+}
+

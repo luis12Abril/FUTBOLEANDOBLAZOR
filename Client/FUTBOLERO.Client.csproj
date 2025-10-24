@@ -1,0 +1,61 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <RazorLangVersion>3.0</RazorLangVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="Pages\ArbitroColegio ANT\**" />
+    <Compile Remove="Pages\ColegioCampo ANT\**" />
+    <Compile Remove="Pages\ColegioEquipo ANT\**" />
+    <Compile Remove="Pages\ProgramacionColegio ANT\**" />
+    <Content Remove="Pages\ArbitroColegio ANT\**" />
+    <Content Remove="Pages\ColegioCampo ANT\**" />
+    <Content Remove="Pages\ColegioEquipo ANT\**" />
+    <Content Remove="Pages\ProgramacionColegio ANT\**" />
+    <EmbeddedResource Remove="Pages\ArbitroColegio ANT\**" />
+    <EmbeddedResource Remove="Pages\ColegioCampo ANT\**" />
+    <EmbeddedResource Remove="Pages\ColegioEquipo ANT\**" />
+    <EmbeddedResource Remove="Pages\ProgramacionColegio ANT\**" />
+    <None Remove="Pages\ArbitroColegio ANT\**" />
+    <None Remove="Pages\ColegioCampo ANT\**" />
+    <None Remove="Pages\ColegioEquipo ANT\**" />
+    <None Remove="Pages\ProgramacionColegio ANT\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Remove="Shared\FormularioLigaColegio.razor" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="EPPlus" Version="5.7.4" />
+    <PackageReference Include="itext7" Version="7.1.16" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.Authorization" Version="3.1.19" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="3.2.1" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.Build" Version="3.2.1" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="3.2.1" PrivateAssets="all" />
+    <PackageReference Include="Syncfusion.DocIO.Net.Core" Version="19.2.0.62" />
+    <PackageReference Include="System.Net.Http.Json" Version="3.2.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Shared\FUTBOLERO.Shared.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <UpToDateCheckInput Remove="Shared\FormularioLigaColegio.razor" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <_ContentIncludedByDefault Remove="Shared\FormularioLigaColegio.razor" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="Pages\ColegioCampo\AgregarCampoColegio.razor" />
+    <None Include="Pages\ColegioCampo\EditarCampoColegio.razor" />
+    <None Include="Pages\ColegioCampo\ListaCampoColegio.razor" />
+    <None Include="Shared\FormularioLigaColegio.razor" />
+  </ItemGroup>
+
+</Project>
